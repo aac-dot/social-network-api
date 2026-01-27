@@ -1,7 +1,9 @@
 from typing import Optional
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi import Body, Header
 from pydantic import BaseModel
+
+import requests
 
 app = FastAPI(debug=True)
 
@@ -10,6 +12,13 @@ class Post(BaseModel):
     content: str
     public: Optional[bool] = True
     rating: Optional[int] = None
+
+def find_post(id: int) -> Post:
+    for p in my_posts:
+        if p['id'] == id:
+            return {"data": p}
+        
+    return None
 
 my_posts = []
 GENERATED_ID = 1
@@ -23,8 +32,8 @@ async def root():
 def get_posts():
     return {"data": my_posts}
 
-@app.post("/posts")
-def create_post(request: Request, post: Post):
+@app.post("/posts", status_code=status.HTTP_201_CREATED)
+def create_post(request: Request, response: Response, post: Post):
     global GENERATED_ID
 
     new_post = post.model_dump()
@@ -34,15 +43,16 @@ def create_post(request: Request, post: Post):
     GENERATED_ID += 1
 
     print(new_post)
-    
+
     return {"data": new_post}
 
 @app.get("/posts/{id}")
 def get_post(id: int):
 
-    for p in my_posts:
-        if p['id'] == id:
-            return {"data": p}
-    
-    return {"data": f"Post with {id} not found"}
+    post = find_post(id)
+
+    if not post:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Post with id {id} not found")
+        
+    return {"data": post}
 
