@@ -1,6 +1,8 @@
-venv/*
-tests/*
-__pycache__/*
+venv/
+tests/
+__pycache__/
 .vscode
 .idea
 .eclipse
+.env
+.venv/
