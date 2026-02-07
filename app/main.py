@@ -1,16 +1,18 @@
 
-from datetime import datetime
+
 import sys
-from fastapi import Depends, FastAPI, HTTPException, status
+
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from sqlalchemy.exc import OperationalError, IntegrityError
-from pydantic import BaseModel
-from sqlalchemy import select, update
+
 from sqlalchemy.orm import Session
 
 
-from app import config, models
+from app import models
+from app.auth import authenticate_user, get_password_hash
 from app.database import engine, get_db, Base
-from app.models import Post
+import app.models as models
+from app.schemas import PostCreate, PostResponse, PostUpdate, UserCreate, UserResponse
 
 try:
     # Create, in the database, the models that are in models
@@ -21,58 +23,18 @@ except OperationalError as e:
 
 app = FastAPI(debug=True)
 
-class Post(BaseModel):
-    title: str
-    content: str
-    published: bool = True
-    created_at: datetime = datetime.now()
+@app.get("/token")
+def authenticate():
+    user = authenticate_user("SuperCoolUser101", "superhardpassword")
+    if user:
+        print(user)
+        return {"data": "Ok"}
 
 
-
-class PostResponse(BaseModel):
-    id: int
-    title: str
-    content: str
-    published: bool
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = {
-        "from_attributes": True
-    }
-
-my_posts = []
-
-def find_post(id: int) -> Post:
-    for p in my_posts:
-        if p['id'] == id:
-            return {"data": p}
-              
-    return None
-
-def find_post_with(id):
-    for i, p in enumerate(my_posts):
-        if p['id'] == id:
-            return i
-        
-@app.get("/allposts")
-def get_all_posts(session: Session = Depends(get_db)):
-    sql_alchemy_database = f"postgresql://{config.db_user}:{config.db_password}@{config.db_url}/{config.db_name}"
-    print(sql_alchemy_database)
-    
-    return my_posts
-
-
-@app.get("/posts", response_model=PostResponse)
-def get_posts(db: Session = Depends(get_db)):
+@app.get("/posts", response_model=list[PostResponse])
+def get_posts(db: Session = Depends(get_db),):
    
     posts = db.query(models.Post).all()
-    """ 
-    find_all_posts = select(models.Post)
-    my_posts = db.execute(find_all_posts).all()
-    posts = []
-    for row in my_posts:
-        posts.append(row) """
 
     print(posts)
     
@@ -80,30 +42,32 @@ def get_posts(db: Session = Depends(get_db)):
         # TODO - Definir um modelo de resposta para erro
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="There are no posts")
 
-    return {"data": posts}
+    return posts
 
-@app.post("/posts", status_code=status.HTTP_201_CREATED)
-def create_post(post: Post, db: Session = Depends(get_db)):
+@app.post("/posts", status_code=status.HTTP_201_CREATED, response_model=PostResponse)
+def create_post(post: PostCreate, db: Session = Depends(get_db)):
 
     try:
         new_post = models.Post(**post.model_dump())
         db.add(new_post)
         db.commit()
         db.refresh(new_post)
-        return {"data": new_post}
+
+        return new_post
+    
     except IntegrityError as e:
         raise HTTPException(status_code=status.HTTP_406_NOT_ACCEPTABLE, detail=f"Post with title '{new_post.title}' already exists")
     
 
-@app.get("/posts/{id}")
+@app.get("/posts/{id}", response_model=PostResponse)
 def get_post(id: int, db: Session = Depends(get_db)):
 
     post = db.get(models.Post, id)
 
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Post with id {id} not found")
-        
-    return {"data": post}
+    
+    return post
 
 @app.delete("/posts/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id: int, db: Session = Depends(get_db)):
@@ -116,8 +80,8 @@ def delete_post(id: int, db: Session = Depends(get_db)):
     db.delete(post_to_delete)
     db.commit()
 
-@app.put("/posts/{id}")
-def update_post(id: int, post: Post, db: Session = Depends(get_db)):
+@app.put("/posts/{id}", response_model=PostResponse)
+def update_post(id: int, post: PostUpdate, db: Session = Depends(get_db)):
 
     #post_to_update = db.get(models.Post, id)
     post_to_update = db.query(models.Post).filter(models.Post.id == id)
@@ -129,16 +93,35 @@ def update_post(id: int, post: Post, db: Session = Depends(get_db)):
     
     db.commit()
     
-    return {"data": db.get(models.Post, id)}
+    updated_post = db.get(models.Post, id)
+    return updated_post
 
+
+
+@app.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
+def create_user(user: UserCreate, db: Session = Depends(get_db)):
+
+    try:
+        hashed_password = get_password_hash(user.password)
+        user.password = hashed_password
+        
+        new_user = models.User(**user.model_dump())
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+
+        return new_user
     
-    # return {"data": result.all()}
+    except IntegrityError as e:
+        raise HTTPException(status_code=status.HTTP_406_NOT_ACCEPTABLE, detail=f"User already exists")
     
-    # post_to_update.update(post.model_dump())
-    # post = models.Post()
-    # post.id = post_to_update.id
-    # post.title = post_to_update.title
-    # post.content = post_to_update.content
-    # post.
-    # db.commit()
-    # return {"data": post_to_update}
+@app.get("/users/{id}", response_model=UserResponse)
+def get_user(id: int, db: Session = Depends(get_db)):
+
+    # TODO - Create a search by the username and/or email passed on parameters
+    user = db.get(models.User, id)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"User with id {id} not found")
+    
+    return user
