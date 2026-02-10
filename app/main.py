@@ -2,17 +2,13 @@
 
 import sys
 
-from fastapi import Depends, FastAPI, HTTPException, Request, status
-from sqlalchemy.exc import OperationalError, IntegrityError
-
-from sqlalchemy.orm import Session
-
+from fastapi import FastAPI
+from sqlalchemy.exc import OperationalError
 
 from app import models
-from app.auth import authenticate_user, get_password_hash
-from app.database import engine, get_db, Base
+from app.auth import authenticate_user
+from app.database import engine
 import app.models as models
-from app.schemas import PostCreate, PostResponse, PostUpdate, UserCreate, UserResponse
 from app.routers import user, post
 
 try:
