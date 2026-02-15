@@ -4,3 +4,5 @@ psycopg2-binary
 SQLAlchemy
 sqlmodel
 passlib
+pwdlib>=0.3.0
+pwdlib[argon2]

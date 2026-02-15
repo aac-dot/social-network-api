@@ -7,6 +7,7 @@ from app import config
 sql_alchemy_database = f"postgresql://{config.db_user}:{config.db_password}@{config.db_url}/{config.db_name}"
 
 # TODO - Convert to use SQLModel
+
 # Established database connection
 engine = create_engine(sql_alchemy_database)
 

@@ -6,6 +6,7 @@ from app import models
 from app.database import get_db
 from app.schemas import PostCreate, PostResponse, PostUpdate
 
+# tags is use in the swagger ui
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 @router.get("/", response_model=list[PostResponse])

@@ -1,8 +1,8 @@
 venv/
+.venv/
 tests/
 __pycache__/
-.vscode
-.idea
-.eclipse
+.vscode/
+.idea/
+.eclipse/
 .env
-.venv/

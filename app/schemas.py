@@ -35,3 +35,7 @@ class UserCreate(UserBase):
 class UserResponse(UserBase):
     id: int
     created_at: datetime
+
+class UserLogin(BaseModel):
+    username: str
+    password: str

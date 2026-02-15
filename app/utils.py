@@ -1,4 +1,5 @@
 from fastapi.security import OAuth2PasswordBearer
+from app.schemas import UserLogin
 from pwdlib import PasswordHash
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -26,9 +27,13 @@ def verify_password(plain_password, hashed_password):
 def get_password_hash(password):
     return password_hash.hash(password)
 
-def authenticate_user(username: str, password: str):
+def authenticate_user(credential: UserLogin):
+    
     with SessionLocal() as session:
-
+        
+        username = credential.username
+        password = credential.password
+        
         stmt = select(models.User).where(models.User.username == username)
         result = session.execute(stmt)
         user = result.scalar_one_or_none()
@@ -37,7 +42,7 @@ def authenticate_user(username: str, password: str):
             return False
         
         # Erro aqui
-        if not verify_password(password, user.hashed_password):
+        if not verify_password(password, user.password):
             return False
         
         return user
