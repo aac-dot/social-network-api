@@ -21,6 +21,7 @@ try:
     models.Base.metadata.create_all(bind=engine)
 except OperationalError as e:
     print('Erro ao conectar no banco:', e)
+    # TODO - Do not work, the executing still persists even if the database is not running
     sys.exit(1)
 
 app = FastAPI(debug=True)

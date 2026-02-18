@@ -6,3 +6,5 @@ sqlmodel
 passlib
 pwdlib>=0.3.0
 pwdlib[argon2]
+pyjwt
+pytz

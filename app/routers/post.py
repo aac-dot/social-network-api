@@ -1,17 +1,24 @@
+from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import IntegrityError
 
 from sqlalchemy.orm import Session
 from app import models
 from app.database import get_db
-from app.schemas import PostCreate, PostResponse, PostUpdate
+from app.schemas import PostCreate, PostResponse, PostUpdate, TokenData
+from app.oauth2 import get_current_active_user
 
 # tags is use in the swagger ui
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
+# oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+
 @router.get("/", response_model=list[PostResponse])
-def get_posts(db: Session = Depends(get_db),):
-   
+def get_posts(current_user: Annotated[models.User, Depends(get_current_active_user)], db: Session = Depends(get_db)):
+    
+    print("get_posts: current_user", current_user)
+    
     posts = db.query(models.Post).all()
 
     print(posts)
@@ -23,7 +30,7 @@ def get_posts(db: Session = Depends(get_db),):
     return posts
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostResponse)
-def create_post(post: PostCreate, db: Session = Depends(get_db)):
+def create_post(post: PostCreate, db: Session = Depends(get_db), get_current_user = Depends(get_current_active_user)):
 
     try:
         new_post = models.Post(**post.model_dump())
@@ -38,7 +45,7 @@ def create_post(post: PostCreate, db: Session = Depends(get_db)):
     
 
 @router.get("/{id}", response_model=PostResponse)
-def get_post(id: int, db: Session = Depends(get_db)):
+def get_post(id: int, db: Session = Depends(get_db), get_current_user: int = Depends(get_current_active_user)):
 
     post = db.get(models.Post, id)
 
@@ -48,7 +55,7 @@ def get_post(id: int, db: Session = Depends(get_db)):
     return post
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(id: int, db: Session = Depends(get_db)):
+def delete_post(id: int, db: Session = Depends(get_db), get_current_user: int = Depends(get_current_active_user)):
 
     post_to_delete = db.get(models.Post, id)
 
@@ -59,7 +66,7 @@ def delete_post(id: int, db: Session = Depends(get_db)):
     db.commit()
 
 @router.put("/{id}", response_model=PostResponse)
-def update_post(id: int, post: PostUpdate, db: Session = Depends(get_db)):
+def update_post(id: int, post: PostUpdate, db: Session = Depends(get_db), get_current_user: int = Depends(get_current_active_user)):
 
     #post_to_update = db.get(models.Post, id)
     post_to_update = db.query(models.Post).filter(models.Post.id == id)

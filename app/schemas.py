@@ -1,6 +1,6 @@
-from datetime import datetime
-from typing import Any, Optional
-from pydantic import BaseModel, EmailStr, SecretStr
+from datetime import timedelta, datetime
+from typing import Optional
+from pydantic import BaseModel, EmailStr
 
 
 class PostBase(BaseModel):
@@ -39,3 +39,14 @@ class UserResponse(UserBase):
 class UserLogin(BaseModel):
     username: str
     password: str
+
+# class Token(BaseModel):
+#     access_token: str
+#     expiration_time: str
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    
+class TokenData(BaseModel):
+    id: Optional[int] = None
+    

@@ -9,3 +9,6 @@ db_url = os.getenv('db_url')
 db_port = os.getenv('db_port', 5432)
 db_name = os.getenv('db_name')
 db_schema = os.getenv('db_schema')
+
+# For the token
+secret_key = os.getenv("SECRET_KEY")
