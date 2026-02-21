@@ -15,9 +15,9 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 # oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 @router.get("/", response_model=list[PostResponse])
-def get_posts(current_user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
+def get_posts(current_user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db), limit: int = 5, offset: int = 1):
     
-    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id)
+    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).limit(limit).offset(offset)
     #posts = db.query(models.Post).all()
     
     if not posts:
