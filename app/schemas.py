@@ -2,29 +2,6 @@ from datetime import timedelta, datetime
 from typing import Optional
 from pydantic import BaseModel, EmailStr
 
-
-class PostBase(BaseModel):
-    title: str
-    content: str
-    published: bool = True
-
-class StandardResponse(BaseModel):
-    status: str
-    message: str
-
-class PostCreate(PostBase):
-    pass
-
-class PostUpdate(PostBase):
-    content: str
-    published: Optional[bool] = False
-
-class PostResponse(PostBase):
-    id: int
-    created_at: datetime
-    updated_at: datetime
-
-
 class UserBase(BaseModel):
     username: str
     email: EmailStr
@@ -50,3 +27,27 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     id: Optional[int] = None
     
+    
+class PostBase(BaseModel):
+    title: str
+    content: str
+    published: bool = True
+
+class StandardResponse(BaseModel):
+    status: str
+    message: str
+
+class PostCreate(PostBase):
+    pass
+
+class PostUpdate(PostBase):
+    content: str
+    published: Optional[bool] = False
+
+class PostResponse(PostBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    owner_id: int
+    owner: UserResponse
+
