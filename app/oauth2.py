@@ -4,18 +4,16 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from app.schemas import TokenData, UserLogin
 from pwdlib import PasswordHash
-from pydantic import BaseModel
 from sqlalchemy import select
 import jwt
 from pytz import timezone
 
 from app import models
 from app.database import SessionLocal
-from app.config import secret_key
+from app.config import settings
 
-from passlib.context import CryptContext
 
-SECRET_KEY = secret_key
+SECRET_KEY = settings.secret_key
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 

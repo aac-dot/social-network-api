@@ -8,9 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models
-from app.database import SessionLocal, get_db
-from app.schemas import Token, UserLogin, UserResponse
-from app.oauth2 import ACCESS_TOKEN_EXPIRE_MINUTES, authenticate_user, create_token, verify_password
+from app.database import get_db
+from app.schemas import Token
+from app.oauth2 import ACCESS_TOKEN_EXPIRE_MINUTES, create_token, verify_password
 
 router = APIRouter(tags=["Authentication"])
 

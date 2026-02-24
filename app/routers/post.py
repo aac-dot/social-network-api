@@ -1,22 +1,21 @@
-from typing import Annotated
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import IntegrityError
 
 from sqlalchemy.orm import Session
 from app import models
 from app.database import get_db
-from app.schemas import PostCreate, PostResponse, PostUpdate, TokenData
+from app.schemas import PostCreate, PostResponse, PostUpdate
 from app.oauth2 import get_current_active_user
 
 # tags is use in the swagger ui
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
-# oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
-
 @router.get("/", response_model=list[PostResponse])
-def get_posts(current_user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db), limit: int = 5, offset: int = 1):
+def get_posts(current_user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db), limit: int = 5, offset: int = 0, search: Optional[str] = ""):
     
+    if search != "":
+        pass
     posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).limit(limit).offset(offset)
     #posts = db.query(models.Post).all()
     
