@@ -2,6 +2,7 @@ from sqlalchemy import create_engine, MetaData
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
+from app import models
 from app.config import settings
 
 sql_alchemy_database = f"postgresql://{settings.db_user}:{settings.db_password}@{settings.db_url}/{settings.db_name}"
@@ -19,6 +20,8 @@ schema = MetaData(schema=settings.db_schema)
 
 # Use to extend all the models create
 Base = declarative_base(metadata=schema)
+
+# models.Base.metadata.create_all(bind=Engine)
 
 # Create a session to each request and then close it
 def get_db():
