@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, conint
 
 class UserBase(BaseModel):
     username: str
@@ -50,4 +50,16 @@ class PostResponse(PostBase):
     updated_at: datetime
     owner_id: int
     owner: UserResponse
+    
+    
+##### VOTE #####
+class VoteBase(BaseModel):
+    post_id: int
+    direction: int
+    
+class VoteResponse(VoteBase):
+    pass
+
+class VoteRequest(VoteBase):
+    pass
 
