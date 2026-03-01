@@ -32,6 +32,13 @@ class PostBase(BaseModel):
     title: str
     content: str
     published: bool = True
+    
+class Post(PostBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    owner_id: int
+    owner: UserResponse
 
 class StandardResponse(BaseModel):
     status: str
@@ -44,12 +51,9 @@ class PostUpdate(PostBase):
     content: str
     published: Optional[bool] = False
 
-class PostResponse(PostBase):
-    id: int
-    created_at: datetime
-    updated_at: datetime
-    owner_id: int
-    owner: UserResponse
+class PostResponse(BaseModel):
+    Post: Post
+    votes: int
     
     
 ##### VOTE #####

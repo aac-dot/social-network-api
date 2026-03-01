@@ -1,5 +1,6 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from sqlalchemy.orm import Session
@@ -16,13 +17,13 @@ def get_posts(current_user: models.User = Depends(get_current_active_user), db: 
     
     if search != "":
         pass
-    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).limit(limit).offset(offset)
-    #posts = db.query(models.Post).all()
+    
+    posts = db.query(models.Post, func.count(models.Vote.post_id).label("votes")).join(models.Vote, models.Vote.post_id == models.Post.id, isouter=True).group_by(models.Post.id).filter(models.Post.owner_id == current_user.id).limit(limit).offset(offset).all()
     
     if not posts:
         # TODO - Definir um modelo de resposta para erro
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="There are no posts")
-
+    
     return posts
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostResponse)
@@ -45,13 +46,12 @@ def create_post(post: PostCreate, db: Session = Depends(get_db), current_user: m
 
 @router.get("/{id}", response_model=PostResponse)
 def get_post(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_active_user)):
-
-    post = db.query(models.Post).filter(
+    
+    post = db.query(models.Post, func.count(models.Vote.post_id).label("votes")).join(models.Vote, models.Vote.post_id == models.Post.id, isouter=True).group_by(models.Post.id).filter(
         models.Post.id == id,
         models.Post.owner_id == current_user.id
     ).first()
-    
-    print(f"Post {id} retrieved:", post)
+
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Post with id {id} not found")
     

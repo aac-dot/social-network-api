@@ -99,7 +99,6 @@ def _get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
 
 
 def get_current_active_user(current_user: Annotated[models.User, Depends(_get_current_user)]):
-    print("Inside get_current_active_user")
     if current_user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
                             detail=f"Could not validate credentials", 
