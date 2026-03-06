@@ -1,3 +1,7 @@
+### About the project ###
+A social network api developed using the fastapi library
+
+
 ### How to run? ###
 fastapi dev main.py
 
