@@ -14,8 +14,8 @@ from app.config import settings
 
 
 SECRET_KEY = settings.secret_key
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ALGORITHM = settings.algorithm
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.token_expire
 
 password_hash = PasswordHash.recommended()
 
