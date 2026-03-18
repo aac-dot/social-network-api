@@ -9,3 +9,4 @@ main.py = The file that have the routers. It can take any name besides main.py, 
 
 ### Alternative ##
 uvicorn app.main:app --reload
+uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}
